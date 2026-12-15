@@ -77,6 +77,7 @@ IBM recommends that you:
   - Public SG outbound: restricted to FortiGuard services only (UDP 53, TCP 853, TCP 443, TCP 8890)
   - Private SG outbound: self-referencing only (no internet access on internal port)
 - **Metadata Service Enabled**: Required for VNF licensing
+- **IP Spoofing and PSF**: IP spoofing is allowed on `port2` and protocol state filtering (PSF) is disabled on both interfaces. This module does not use a Public Address Range (PAR). See [IP Spoofing and Protocol State Filtering (PSF)](#ip-spoofing-and-protocol-state-filtering-psf)
 - **Catalog Offering Support**: Uses IBM Cloud Catalog offerings instead of custom images
 
 ## Deployment overview
@@ -137,6 +138,19 @@ The VSI profile is automatically selected based on the `CATALOG_OFFERING_PLAN_CR
 - 8vCPU Medium → cx2-8x16
 
 Region-specific overrides are automatically applied where certain profiles are unavailable (e.g., Chennai region).
+
+## IP Spoofing and Protocol State Filtering (PSF)
+
+Terraform sets two options on the virtual network interfaces (VNIs) of the FortiGate. They are fixed in `vpc.tf` and are not inputs.
+
+| Interface | IP spoofing (`allow_ip_spoofing`) | PSF (`protocol_state_filtering_mode`) |
+|-----------|-----------------------------------|---------------------------------------|
+| `port1` (public) | Not allowed | Disabled |
+| `port2` (private) | Allowed | Disabled |
+
+**IP spoofing.** A firewall forwards packets whose source or destination is not its own IP address. By default the VPC drops those packets at the VNI. `port2` forwards transit traffic, so it needs IP spoofing allowed. `port1` is left at the default (not allowed) because this module does not create a Public Address Range (PAR). If you configure NAT on `port1` to an address other than the interface's own, for example an address from a PAR that you create yourself, allow IP spoofing on `port1` as well. Do not enable it on workload instances.
+
+**PSF.** PSF drops packets that are not valid for the current state of a connection. IBM documents that with two-way ECMP routes, such as active/active designs behind a route mode network load balancer or BGP-based high availability across multiple firewalls, the return packets of a connection can arrive on a different interface, and PSF can then drop valid packets. Disabling PSF on both interfaces avoids that. See [Protocol state filtering mode](https://cloud.ibm.com/docs/vpc?topic=vpc-vni-about#protocol-state-filtering) in the IBM Cloud docs.
 
 ## Outputs
 
