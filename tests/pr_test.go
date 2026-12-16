@@ -417,7 +417,7 @@ func TestNetworkConfiguration(t *testing.T) {
 	assert.Contains(t, contentStr, "ibm_is_virtual_network_interface", "Should define virtual network interfaces")
 	t.Log("✓ Virtual network interfaces found")
 
-	// Verify IP spoofing is disabled (security best practice)
+	// Verify IP spoofing is configured (enabled on port2, which forwards transit traffic)
 	assert.Contains(t, contentStr, "allow_ip_spoofing", "Should configure IP spoofing setting")
 	t.Log("✓ IP spoofing configuration found")
 

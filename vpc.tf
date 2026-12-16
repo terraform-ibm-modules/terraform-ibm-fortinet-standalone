@@ -111,20 +111,27 @@ resource "ibm_is_security_group_rule" "fgt_private_outbound_self" {
   name      = "allow-outbound-to-same-sg"
 }
 
+# Data interfaces: PSF is disabled so that active/active designs (route mode NLB, BGP ECMP) with asymmetric return
+# paths do not have valid packets dropped. PSF is not related to floating IPs. IP spoofing is enabled on port2 only,
+# because the firewall forwards transit packets that are not addressed to or sourced from its own IP there.
 resource "ibm_is_virtual_network_interface" "vni-port1" {
-  name                      = "${var.CLUSTER_NAME}-fgt-interface1-${random_string.random_suffix.result}"
-  allow_ip_spoofing         = false
-  auto_delete               = false
-  enable_infrastructure_nat = true
-  security_groups           = [ibm_is_security_group.fgt_sg_public.id]
-  subnet                    = data.ibm_is_subnet.subnet1.id
+  name                          = "${var.CLUSTER_NAME}-fgt-interface1-${random_string.random_suffix.result}"
+  resource_group                = data.ibm_resource_group.rg.id
+  allow_ip_spoofing             = false
+  protocol_state_filtering_mode = "disabled"
+  auto_delete                   = false
+  enable_infrastructure_nat     = true
+  security_groups               = [ibm_is_security_group.fgt_sg_public.id]
+  subnet                        = data.ibm_is_subnet.subnet1.id
 }
 
 resource "ibm_is_virtual_network_interface" "vni-port2" {
-  name                      = "${var.CLUSTER_NAME}-fgt-interface2-${random_string.random_suffix.result}"
-  allow_ip_spoofing         = false
-  auto_delete               = false
-  enable_infrastructure_nat = true
-  security_groups           = [ibm_is_security_group.fgt_sg_private.id]
-  subnet                    = data.ibm_is_subnet.subnet2.id
+  name                          = "${var.CLUSTER_NAME}-fgt-interface2-${random_string.random_suffix.result}"
+  resource_group                = data.ibm_resource_group.rg.id
+  allow_ip_spoofing             = true
+  protocol_state_filtering_mode = "disabled"
+  auto_delete                   = false
+  enable_infrastructure_nat     = true
+  security_groups               = [ibm_is_security_group.fgt_sg_private.id]
+  subnet                        = data.ibm_is_subnet.subnet2.id
 }

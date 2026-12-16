@@ -82,7 +82,7 @@ variable "CATALOG_OFFERING_PLAN_CRN" {
 //For more details see: https://cloud.ibm.com/docs/account?topic=account-userapikey
 variable "IBMCLOUD_API_KEY" {
   default     = ""
-  description = "IBM Gen2 API key."
+  description = "IBM Cloud API key used by Terraform to provision VPC infrastructure resources, including the FortiGate VSI, network interfaces, volumes, security groups, and floating IPs. Requires VPC Infrastructure Services Editor role and Resource Group Viewer role on the target resource group. This key is strictly used for initial deployment and is not injected into FortiOS."
 }
 // Bootstrap configuration file
 variable "USER_DATA" {

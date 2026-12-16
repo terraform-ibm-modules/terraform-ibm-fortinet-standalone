@@ -20,7 +20,7 @@ The test suite includes **14 tests** covering basic validation, security, and re
 | 10 | `TestVSIProfileSelection` | Resource | Validates VSI profile selection logic | Profile mapping, region overrides, and selected_profile usage |
 | 11 | `TestMetadataServiceEnabled` | Resource | Validates metadata service configuration | Metadata service is enabled (required for VNF licensing) |
 | 12 | `TestResourceNaming` | Resource | Validates resource naming conventions | Resources use CLUSTER_NAME and random suffix pattern |
-| 13 | `TestNetworkConfiguration` | Resource | Validates network interface setup | Dual NIC, IP spoofing disabled, security groups attached |
+| 13 | `TestNetworkConfiguration` | Resource | Validates network interface setup | Dual NIC, IP spoofing configured, security groups attached |
 | 14 | `TestRequiredVariables` | Resource | Validates all required variables are defined | All 11 required variables are present |
 
 ## Running Tests
@@ -137,7 +137,7 @@ Validates resource naming conventions:
 Validates network interface setup in `vpc.tf`:
 
 - ✅ Virtual network interfaces are defined
-- ✅ `allow_ip_spoofing` is configured (should be false)
+- ✅ `allow_ip_spoofing` is configured (true on port2, which forwards transit traffic)
 - ✅ Security groups are attached to interfaces
 - ✅ Dual NIC configuration (primary + secondary)
 

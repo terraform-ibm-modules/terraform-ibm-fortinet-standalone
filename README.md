@@ -8,6 +8,20 @@ A Terraform based script that deploys a single FortiGate instance. This script i
 - Users may submit support tickets to IBM Cloud for issues relating to this offering.
 - The Virtual FortiGate is customer-managed. Details on roles and responsibilities can be found [here](https://cloud.ibm.com/docs/licensed-firewall?topic=licensed-firewall-fortinet-racii-v3)
 
+## Required IAM Permissions for API Key (`IBMCLOUD_API_KEY`)
+
+The `IBMCLOUD_API_KEY` is used by Terraform / Schematics to provision and configure all required cloud infrastructure resources (VSI, VNIs, block storage log volume, security groups, and floating IP). It is strictly used for deployment and is not injected into FortiOS.
+
+Ensure the user or Service ID generating the API key has the following IAM access policies:
+
+| Service / Scope | Platform Access Roles | Service Access Roles | Purpose / Description |
+|---|---|---|---|
+| **VPC Infrastructure Services (`is`)**<br>Scoped to Target Resource Group | **Viewer**, **Operator** | **Editor** (or **Administrator**) | Allows Terraform to create, configure, and manage FortiGate VSIs, Virtual Network Interfaces (VNIs), Block Storage Volumes, Security Groups, and Floating IPs. |
+| **Resource Group**<br>Scoped to Target Resource Group | **Viewer** | — | Required for Terraform data source lookup (`data.ibm_resource_group.rg`) to resolve the target resource group by name. |
+| **Global Catalog / Software**<br>Account-level | **Viewer** | **Viewer**, **Editor** | Authorizes deploying the licensed FortiGate catalog software offering (`catalog_offering`) onto the VSI. |
+
+> **Best Practice:** Use a dedicated **IBM Cloud Service ID** with the above policies scoped to your target resource group instead of a personal user API key.
+
 ## Post-Deployment Considerations
 
 ### Firmware and Vulnerability Patching
@@ -77,6 +91,7 @@ IBM recommends that you:
   - Public SG outbound: restricted to FortiGuard services only (UDP 53, TCP 853, TCP 443, TCP 8890)
   - Private SG outbound: self-referencing only (no internet access on internal port)
 - **Metadata Service Enabled**: Required for VNF licensing
+- **IP Spoofing and PSF**: IP spoofing is allowed on `port2` and protocol state filtering (PSF) is disabled on both interfaces. This module does not use a Public Address Range (PAR). See [IP Spoofing and Protocol State Filtering (PSF)](#ip-spoofing-and-protocol-state-filtering-psf)
 - **Catalog Offering Support**: Uses IBM Cloud Catalog offerings instead of custom images
 
 ## Deployment overview
@@ -137,6 +152,19 @@ The VSI profile is automatically selected based on the `CATALOG_OFFERING_PLAN_CR
 - 8vCPU Medium → cx2-8x16
 
 Region-specific overrides are automatically applied where certain profiles are unavailable (e.g., Chennai region).
+
+## IP Spoofing and Protocol State Filtering (PSF)
+
+Terraform sets two options on the virtual network interfaces (VNIs) of the FortiGate. They are fixed in `vpc.tf` and are not inputs.
+
+| Interface | IP spoofing (`allow_ip_spoofing`) | PSF (`protocol_state_filtering_mode`) |
+|-----------|-----------------------------------|---------------------------------------|
+| `port1` (public) | Not allowed | Disabled |
+| `port2` (private) | Allowed | Disabled |
+
+**IP spoofing.** A firewall forwards packets whose source or destination is not its own IP address. By default the VPC drops those packets at the VNI. `port2` forwards transit traffic, so it needs IP spoofing allowed. `port1` is left at the default (not allowed) because this module does not create a Public Address Range (PAR). If you configure NAT on `port1` to an address other than the interface's own, for example an address from a PAR that you create yourself, allow IP spoofing on `port1` as well. Do not enable it on workload instances.
+
+**PSF.** PSF drops packets that are not valid for the current state of a connection. IBM documents that with two-way ECMP routes, such as active/active designs behind a route mode network load balancer or BGP-based high availability across multiple firewalls, the return packets of a connection can arrive on a different interface, and PSF can then drop valid packets. Disabling PSF on both interfaces avoids that. See [Protocol state filtering mode](https://cloud.ibm.com/docs/vpc?topic=vpc-vni-about#protocol-state-filtering) in the IBM Cloud docs.
 
 ## Outputs
 
