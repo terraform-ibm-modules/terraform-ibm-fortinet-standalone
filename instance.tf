@@ -8,14 +8,16 @@ data "ibm_is_ssh_key" "ssh_key" {
 resource "ibm_is_volume" "logDisk" {
   count = startswith(local.selected_profile, "cx3d") ? 0 : 1
   // Name must be lower case
-  name    = "${var.CLUSTER_NAME}-logdisk-${random_string.random_suffix.result}"
-  profile = "10iops-tier"
-  zone    = var.ZONE1
+  name           = "${var.CLUSTER_NAME}-logdisk-${random_string.random_suffix.result}"
+  profile        = "10iops-tier"
+  zone           = var.ZONE1
+  resource_group = data.ibm_resource_group.rg.id
 }
 
 resource "ibm_is_floating_ip" "publicip" {
-  name = "${var.CLUSTER_NAME}-publicip-${random_string.random_suffix.result}"
-  zone = var.ZONE1
+  name           = "${var.CLUSTER_NAME}-publicip-${random_string.random_suffix.result}"
+  zone           = var.ZONE1
+  resource_group = data.ibm_resource_group.rg.id
 }
 
 resource "ibm_is_virtual_network_interface_floating_ip" "public_ip" {
@@ -24,10 +26,11 @@ resource "ibm_is_virtual_network_interface_floating_ip" "public_ip" {
 }
 
 resource "ibm_is_instance" "fgt1" {
-  name    = "${var.CLUSTER_NAME}-licensed-fortigate-${random_string.random_suffix.result}"
-  profile = local.selected_profile
-  vpc     = data.ibm_is_vpc.vpc1.id
-  zone    = var.ZONE1
+  name           = "${var.CLUSTER_NAME}-licensed-fortigate-${random_string.random_suffix.result}"
+  profile        = local.selected_profile
+  resource_group = data.ibm_resource_group.rg.id
+  vpc            = data.ibm_is_vpc.vpc1.id
+  zone           = var.ZONE1
 
   catalog_offering {
     version_crn = var.CATALOG_OFFERING_VERSION_CRN

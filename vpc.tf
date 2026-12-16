@@ -116,6 +116,7 @@ resource "ibm_is_security_group_rule" "fgt_private_outbound_self" {
 # because the firewall forwards transit packets that are not addressed to or sourced from its own IP there.
 resource "ibm_is_virtual_network_interface" "vni-port1" {
   name                          = "${var.CLUSTER_NAME}-fgt-interface1-${random_string.random_suffix.result}"
+  resource_group                = data.ibm_resource_group.rg.id
   allow_ip_spoofing             = false
   protocol_state_filtering_mode = "disabled"
   auto_delete                   = false
@@ -126,6 +127,7 @@ resource "ibm_is_virtual_network_interface" "vni-port1" {
 
 resource "ibm_is_virtual_network_interface" "vni-port2" {
   name                          = "${var.CLUSTER_NAME}-fgt-interface2-${random_string.random_suffix.result}"
+  resource_group                = data.ibm_resource_group.rg.id
   allow_ip_spoofing             = true
   protocol_state_filtering_mode = "disabled"
   auto_delete                   = false

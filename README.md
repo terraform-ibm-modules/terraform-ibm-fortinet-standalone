@@ -8,6 +8,20 @@ A Terraform based script that deploys a single FortiGate instance. This script i
 - Users may submit support tickets to IBM Cloud for issues relating to this offering.
 - The Virtual FortiGate is customer-managed. Details on roles and responsibilities can be found [here](https://cloud.ibm.com/docs/licensed-firewall?topic=licensed-firewall-fortinet-racii-v3)
 
+## Required IAM Permissions for API Key (`IBMCLOUD_API_KEY`)
+
+The `IBMCLOUD_API_KEY` is used by Terraform / Schematics to provision and configure all required cloud infrastructure resources (VSI, VNIs, block storage log volume, security groups, and floating IP). It is strictly used for deployment and is not injected into FortiOS.
+
+Ensure the user or Service ID generating the API key has the following IAM access policies:
+
+| Service / Scope | Platform Access Roles | Service Access Roles | Purpose / Description |
+|---|---|---|---|
+| **VPC Infrastructure Services (`is`)**<br>Scoped to Target Resource Group | **Viewer**, **Operator** | **Editor** (or **Administrator**) | Allows Terraform to create, configure, and manage FortiGate VSIs, Virtual Network Interfaces (VNIs), Block Storage Volumes, Security Groups, and Floating IPs. |
+| **Resource Group**<br>Scoped to Target Resource Group | **Viewer** | — | Required for Terraform data source lookup (`data.ibm_resource_group.rg`) to resolve the target resource group by name. |
+| **Global Catalog / Software**<br>Account-level | **Viewer** | **Viewer**, **Editor** | Authorizes deploying the licensed FortiGate catalog software offering (`catalog_offering`) onto the VSI. |
+
+> **Best Practice:** Use a dedicated **IBM Cloud Service ID** with the above policies scoped to your target resource group instead of a personal user API key.
+
 ## Post-Deployment Considerations
 
 ### Firmware and Vulnerability Patching
