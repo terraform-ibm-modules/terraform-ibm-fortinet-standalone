@@ -81,6 +81,8 @@ variable "CATALOG_OFFERING_PLAN_CRN" {
 
 //For more details see: https://cloud.ibm.com/docs/account?topic=account-userapikey
 variable "IBMCLOUD_API_KEY" {
+  type        = string
+  sensitive   = true
   default     = ""
   description = "IBM Gen2 API key."
 }
