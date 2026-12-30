@@ -141,7 +141,7 @@
                         },
                         {
                             "key": "IBMCLOUD_API_KEY",
-                            "type": "string",
+                            "type": "password",
                             "default_value": "",
                             "description": "IBM Gen2 API key.",
                             "required": true,
